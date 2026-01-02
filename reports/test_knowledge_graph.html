@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Knowledge Graph Visualization</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f6fa;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .container {
+            display: flex;
+            height: calc(100vh - 120px);
+        }
+        #network {
+            flex: 1;
+            background: white;
+            border-right: 1px solid #ddd;
+        }
+        .sidebar {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .legend {
+            margin-bottom: 20px;
+        }
+        .legend h3 {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .legend-items span {
+            font-size: 12px;
+        }
+        .node-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .node-info h3 {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        #selected-node {
+            font-size: 13px;
+            color: #666;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .controls button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            font-size: 12px;
+        }
+        .controls button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧬 Knowledge Graph</h1>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">13</div>
+                <div class="stat-label">Entities</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">11</div>
+                <div class="stat-label">Relationships</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">7</div>
+                <div class="stat-label">Entity Types</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div id="network"></div>
+        <div class="sidebar">
+            <div class="controls">
+                <button onclick="network.fit()">Fit to Screen</button>
+                <button onclick="togglePhysics()">Toggle Physics</button>
+            </div>
+            
+            <div class="legend">
+                <h3>Entity Types</h3>
+                <div class="legend-items">
+                    <span style="color:#7f8c8d;">●</span> CONCEPT <span style="color:#9b59b6;">●</span> DISEASE <span style="color:#f39c12;">●</span> DRUG <span style="color:#e74c3c;">●</span> GENE <span style="color:#27ae60;">●</span> METHOD <span style="color:#8e44ad;">●</span> MOLECULE <span style="color:#3498db;">●</span> PROTEIN
+                </div>
+            </div>
+            
+            <div class="node-info">
+                <h3>Selected Node</h3>
+                <div id="selected-node">Click on a node to see details</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        var nodes = new vis.DataSet([{"id": "e1", "label": "p53", "title": "<b>p53</b><br>Type: PROTEIN<br>A tumor suppressor protein that regulates the cell cycle and prevents cancer formation.", "color": {"background": "#3498db", "border": "#3498db", "highlight": {"background": "#3498db", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "e2", "label": "cancer", "title": "<b>cancer</b><br>Type: DISEASE<br>A group of diseases characterized by uncontrolled cell division and the ability to invade other tissues.", "color": {"background": "#9b59b6", "border": "#9b59b6", "highlight": {"background": "#9b59b6", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "e3", "label": "tumor suppressor gene", "title": "<b>tumor suppressor gene</b><br>Type: GENE<br>Genes that protect a cell from one step on the path to cancer.", "color": {"background": "#e74c3c", "border": "#e74c3c", "highlight": {"background": "#e74c3c", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "e4", "label": "mutation", "title": "<b>mutation</b><br>Type: CONCEPT<br>A change in the DNA sequence that can lead to changes in protein function.", "color": {"background": "#7f8c8d", "border": "#7f8c8d", "highlight": {"background": "#7f8c8d", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "e5", "label": "CYLD", "title": "<b>CYLD</b><br>Type: PROTEIN<br>A protein that regulates p53 stabilization and activation in response to DNA damage.", "color": {"background": "#3498db", "border": "#3498db", "highlight": {"background": "#3498db", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "e6", "label": "miR-30", "title": "<b>miR-30</b><br>Type: MOLECULE<br>A microRNA that disrupts senescence by targeting p53-related pathways.", "color": {"background": "#8e44ad", "border": "#8e44ad", "highlight": {"background": "#8e44ad", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "e7", "label": "eEF2 kinase", "title": "<b>eEF2 kinase</b><br>Type: PROTEIN<br>A kinase that supports p53 activation in response to cisplatin-induced DNA damage.", "color": {"background": "#3498db", "border": "#3498db", "highlight": {"background": "#3498db", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "e8", "label": "breast cancer", "title": "<b>breast cancer</b><br>Type: DISEASE<br>A type of cancer that forms in the cells of the breasts.", "color": {"background": "#9b59b6", "border": "#9b59b6", "highlight": {"background": "#9b59b6", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "e9", "label": "gastric cancer", "title": "<b>gastric cancer</b><br>Type: DISEASE<br>A type of cancer that occurs in the stomach.", "color": {"background": "#9b59b6", "border": "#9b59b6", "highlight": {"background": "#9b59b6", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "e10", "label": "pancreatic cancer", "title": "<b>pancreatic cancer</b><br>Type: DISEASE<br>A type of cancer that begins in the tissues of the pancreas.", "color": {"background": "#9b59b6", "border": "#9b59b6", "highlight": {"background": "#9b59b6", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "e11", "label": "small molecule inhibitors", "title": "<b>small molecule inhibitors</b><br>Type: DRUG<br>Compounds that target the MDM2-p53 interaction.", "color": {"background": "#f39c12", "border": "#f39c12", "highlight": {"background": "#f39c12", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "e12", "label": "nanoparticles", "title": "<b>nanoparticles</b><br>Type: DRUG<br>Used to restore TP53 expression in ovarian cancer.", "color": {"background": "#f39c12", "border": "#f39c12", "highlight": {"background": "#f39c12", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "e13", "label": "gene therapy", "title": "<b>gene therapy</b><br>Type: METHOD<br>Approaches that aim to deliver wild-type p53 to cancer cells.", "color": {"background": "#27ae60", "border": "#27ae60", "highlight": {"background": "#27ae60", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}]);
+        var edges = new vis.DataSet([{"from": "e1", "to": "e2", "label": "REGULATES", "title": "p53 acts as a tumor suppressor by regulating the cell cycle and preventing cancer formation.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e1", "to": "e5", "label": "INTERACTS_WITH", "title": "CYLD regulates p53 stabilization and activation in response to DNA damage.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e1", "to": "e6", "label": "INTERACTS_WITH", "title": "miR-30 disrupts senescence by targeting p53-related pathways.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e1", "to": "e7", "label": "INTERACTS_WITH", "title": "eEF2 kinase supports p53 activation in response to cisplatin-induced DNA damage.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e4", "to": "e1", "label": "INHIBITS", "title": "Mutations in p53 can lead to loss of its tumor-suppressing function.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e4", "to": "e8", "label": "CAUSES", "title": "TP53 mutations impact breast cancer progression.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e4", "to": "e9", "label": "CAUSES", "title": "Clonal TP53 mutations affect chemotherapy outcomes in gastric cancer.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e4", "to": "e10", "label": "CAUSES", "title": "RUNX2 influences drug resistance in pancreatic cancer with p53 mutations.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e11", "to": "e1", "label": "TARGETS", "title": "Small-molecule inhibitors target the MDM2-p53 interaction.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e12", "to": "e1", "label": "TARGETS", "title": "Nanoparticles are used to restore TP53 expression in ovarian cancer.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "e13", "to": "e1", "label": "TARGETS", "title": "Gene therapy approaches aim to deliver wild-type p53 to cancer cells.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}]);
+        
+        var container = document.getElementById('network');
+        var data = { nodes: nodes, edges: edges };
+        
+        var options = {
+            physics: {
+                enabled: true,
+                solver: 'forceAtlas2Based',
+                forceAtlas2Based: {
+                    gravitationalConstant: -50,
+                    centralGravity: 0.01,
+                    springLength: 100,
+                    springConstant: 0.08
+                },
+                stabilization: {
+                    iterations: 100
+                }
+            },
+            interaction: {
+                hover: true,
+                tooltipDelay: 200,
+                zoomView: true,
+                dragView: true
+            },
+            nodes: {
+                borderWidth: 2,
+                shadow: true
+            },
+            edges: {
+                smooth: {
+                    type: 'continuous'
+                },
+                shadow: true
+            }
+        };
+        
+        var network = new vis.Network(container, data, options);
+        var physicsEnabled = true;
+        
+        function togglePhysics() {
+            physicsEnabled = !physicsEnabled;
+            network.setOptions({ physics: { enabled: physicsEnabled } });
+        }
+        
+        network.on("click", function(params) {
+            if (params.nodes.length > 0) {
+                var nodeId = params.nodes[0];
+                var node = nodes.get(nodeId);
+                var connections = network.getConnectedNodes(nodeId);
+                
+                var html = '<strong>' + node.label + '</strong><br>';
+                html += '<small style="color:#888;">ID: ' + node.id + '</small><br><br>';
+                html += '<strong>Connections:</strong> ' + connections.length + '<br><br>';
+                
+                if (connections.length > 0) {
+                    html += '<strong>Connected to:</strong><br>';
+                    connections.slice(0, 10).forEach(function(connId) {
+                        var connNode = nodes.get(connId);
+                        if (connNode) {
+                            html += '• ' + connNode.label + '<br>';
+                        }
+                    });
+                    if (connections.length > 10) {
+                        html += '... and ' + (connections.length - 10) + ' more';
+                    }
+                }
+                
+                document.getElementById('selected-node').innerHTML = html;
+            }
+        });
+        
+        // Fit network after stabilization
+        network.once('stabilized', function() {
+            network.fit();
+        });
+    </script>
+</body>
+</html>

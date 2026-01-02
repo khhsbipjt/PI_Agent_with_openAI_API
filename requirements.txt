@@ -1,0 +1,10 @@
+# Life Science Research Agent System
+# Core dependencies
+flask>=2.3.0
+flask-cors>=4.0.0
+openai>=1.0.0
+requests>=2.31.0
+reportlab>=4.0.0
+
+# Optional but recommended
+python-dotenv>=1.0.0

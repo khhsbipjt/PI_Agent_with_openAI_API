@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Knowledge Graph Visualization</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f6fa;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .container {
+            display: flex;
+            height: calc(100vh - 120px);
+        }
+        #network {
+            flex: 1;
+            background: white;
+            border-right: 1px solid #ddd;
+        }
+        .sidebar {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .legend {
+            margin-bottom: 20px;
+        }
+        .legend h3 {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .legend-items span {
+            font-size: 12px;
+        }
+        .node-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .node-info h3 {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        #selected-node {
+            font-size: 13px;
+            color: #666;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .controls button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            font-size: 12px;
+        }
+        .controls button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧬 Knowledge Graph</h1>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">8</div>
+                <div class="stat-label">Entities</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">6</div>
+                <div class="stat-label">Relationships</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Entity Types</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div id="network"></div>
+        <div class="sidebar">
+            <div class="controls">
+                <button onclick="network.fit()">Fit to Screen</button>
+                <button onclick="togglePhysics()">Toggle Physics</button>
+            </div>
+            
+            <div class="legend">
+                <h3>Entity Types</h3>
+                <div class="legend-items">
+                    <span style="color:#1abc9c;">●</span> CELL_TYPE <span style="color:#7f8c8d;">●</span> CONCEPT <span style="color:#f39c12;">●</span> DRUG <span style="color:#16a085;">●</span> PROCESS
+                </div>
+            </div>
+            
+            <div class="node-info">
+                <h3>Selected Node</h3>
+                <div id="selected-node">Click on a node to see details</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        var nodes = new vis.DataSet([{"id": "entity_1", "label": "Innate Immune Memory", "title": "<b>Innate Immune Memory</b><br>Type: CONCEPT<br>A form of immune memory in innate immune cells that allows them to respond more effectively upon re-exposure to pathogens.", "color": {"background": "#7f8c8d", "border": "#7f8c8d", "highlight": {"background": "#7f8c8d", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_2", "label": "LC-Plasma", "title": "<b>LC-Plasma</b><br>Type: DRUG<br>A plasma therapy containing leukocyte concentrate, potentially influencing immune responses.", "color": {"background": "#f39c12", "border": "#f39c12", "highlight": {"background": "#f39c12", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_3", "label": "Epigenetic Inheritance", "title": "<b>Epigenetic Inheritance</b><br>Type: CONCEPT<br>Transmission of information from one generation to the next that is not encoded in the DNA sequence itself.", "color": {"background": "#7f8c8d", "border": "#7f8c8d", "highlight": {"background": "#7f8c8d", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_4", "label": "Transgenerational Immunity", "title": "<b>Transgenerational Immunity</b><br>Type: CONCEPT<br>The concept that immune traits can be passed from parents to offspring, potentially through genetic or epigenetic means.", "color": {"background": "#7f8c8d", "border": "#7f8c8d", "highlight": {"background": "#7f8c8d", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_5", "label": "Epigenetic Reprogramming", "title": "<b>Epigenetic Reprogramming</b><br>Type: PROCESS<br>Epigenetic changes in innate immune cells can lead to trained immunity.", "color": {"background": "#16a085", "border": "#16a085", "highlight": {"background": "#16a085", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "entity_6", "label": "Innate Immune Cells", "title": "<b>Innate Immune Cells</b><br>Type: CELL_TYPE<br>Cells of the innate immune system that can develop memory-like responses.", "color": {"background": "#1abc9c", "border": "#1abc9c", "highlight": {"background": "#1abc9c", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "entity_7", "label": "Genetic Changes", "title": "<b>Genetic Changes</b><br>Type: CONCEPT<br>Alterations in DNA sequence that can affect traits.", "color": {"background": "#7f8c8d", "border": "#7f8c8d", "highlight": {"background": "#7f8c8d", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "entity_8", "label": "Epigenetic Changes", "title": "<b>Epigenetic Changes</b><br>Type: CONCEPT<br>Modifications on DNA or histone proteins that affect gene expression without altering the DNA sequence.", "color": {"background": "#7f8c8d", "border": "#7f8c8d", "highlight": {"background": "#7f8c8d", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}]);
+        var edges = new vis.DataSet([{"from": "entity_2", "to": "entity_1", "label": "INDUCES", "title": "LC-Plasma taken by parents induces innate immune memory.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_1", "to": "entity_3", "label": "ASSOCIATED_WITH", "title": "Innate immune memory is associated with epigenetic inheritance.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_3", "to": "entity_4", "label": "PART_OF", "title": "Epigenetic inheritance is part of the concept of transgenerational immunity.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_5", "to": "entity_1", "label": "INVOLVED_IN", "title": "Epigenetic reprogramming is involved in the development of innate immune memory.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_6", "to": "entity_5", "label": "UNDERGOES", "title": "Innate immune cells undergo epigenetic reprogramming.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_2", "to": "entity_8", "label": "INDUCES", "title": "LC-Plasma may induce epigenetic changes.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}]);
+        
+        var container = document.getElementById('network');
+        var data = { nodes: nodes, edges: edges };
+        
+        var options = {
+            physics: {
+                enabled: true,
+                solver: 'forceAtlas2Based',
+                forceAtlas2Based: {
+                    gravitationalConstant: -50,
+                    centralGravity: 0.01,
+                    springLength: 100,
+                    springConstant: 0.08
+                },
+                stabilization: {
+                    iterations: 100
+                }
+            },
+            interaction: {
+                hover: true,
+                tooltipDelay: 200,
+                zoomView: true,
+                dragView: true
+            },
+            nodes: {
+                borderWidth: 2,
+                shadow: true
+            },
+            edges: {
+                smooth: {
+                    type: 'continuous'
+                },
+                shadow: true
+            }
+        };
+        
+        var network = new vis.Network(container, data, options);
+        var physicsEnabled = true;
+        
+        function togglePhysics() {
+            physicsEnabled = !physicsEnabled;
+            network.setOptions({ physics: { enabled: physicsEnabled } });
+        }
+        
+        network.on("click", function(params) {
+            if (params.nodes.length > 0) {
+                var nodeId = params.nodes[0];
+                var node = nodes.get(nodeId);
+                var connections = network.getConnectedNodes(nodeId);
+                
+                var html = '<strong>' + node.label + '</strong><br>';
+                html += '<small style="color:#888;">ID: ' + node.id + '</small><br><br>';
+                html += '<strong>Connections:</strong> ' + connections.length + '<br><br>';
+                
+                if (connections.length > 0) {
+                    html += '<strong>Connected to:</strong><br>';
+                    connections.slice(0, 10).forEach(function(connId) {
+                        var connNode = nodes.get(connId);
+                        if (connNode) {
+                            html += '• ' + connNode.label + '<br>';
+                        }
+                    });
+                    if (connections.length > 10) {
+                        html += '... and ' + (connections.length - 10) + ' more';
+                    }
+                }
+                
+                document.getElementById('selected-node').innerHTML = html;
+            }
+        });
+        
+        // Fit network after stabilization
+        network.once('stabilized', function() {
+            network.fit();
+        });
+    </script>
+</body>
+</html>
