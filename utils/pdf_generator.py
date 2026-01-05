@@ -129,13 +129,15 @@ class PDFReportGenerator:
             alignment=TA_CENTER
         ))
         
-        # Table cell style
+        # Table cell style with word wrap
         self.styles.add(ParagraphStyle(
             name='TableCell',
             parent=self.styles['Normal'],
             fontSize=9,
             textColor=colors.HexColor('#2c3e50'),
-            alignment=TA_LEFT
+            alignment=TA_LEFT,
+            wordWrap='CJK',
+            leading=11
         ))
     
     def generate_report(self, research_data: Dict[str, Any], 
@@ -379,14 +381,14 @@ class PDFReportGenerator:
                 if isinstance(sp, dict):
                     table_data.append([
                         str(i),
-                        Paragraph(sp.get("title", "Untitled")[:50], self.styles['TableCell']),
+                        Paragraph(sp.get("title", "Untitled"), self.styles['TableCell']),
                         sp.get("priority", "N/A"),
-                        Paragraph(sp.get("research_approach", "")[:60], self.styles['TableCell'])
+                        Paragraph(sp.get("research_approach", ""), self.styles['TableCell'])
                     ])
                 else:
-                    table_data.append([str(i), str(sp)[:50], "N/A", ""])
+                    table_data.append([str(i), Paragraph(str(sp), self.styles['TableCell']), "N/A", ""])
             
-            table = Table(table_data, colWidths=[0.4*inch, 2*inch, 0.8*inch, 2.5*inch])
+            table = Table(table_data, colWidths=[0.4*inch, 2.2*inch, 0.7*inch, 2.4*inch], repeatRows=1)
             table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3498db')),
                 ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -467,12 +469,12 @@ class PDFReportGenerator:
             for paper in key_papers[:8]:
                 if isinstance(paper, dict):
                     table_data.append([
-                        Paragraph(paper.get("title", "")[:60], self.styles['TableCell']),
-                        Paragraph(paper.get("significance", "")[:80], self.styles['TableCell'])
+                        Paragraph(paper.get("title", ""), self.styles['TableCell']),
+                        Paragraph(paper.get("significance", ""), self.styles['TableCell'])
                     ])
             
             if len(table_data) > 1:
-                table = Table(table_data, colWidths=[2.8*inch, 3*inch])
+                table = Table(table_data, colWidths=[2.8*inch, 3*inch], repeatRows=1)
                 table.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3498db')),
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -601,7 +603,38 @@ class PDFReportGenerator:
                 self.styles['SubsectionHeader']
             ))
             
-            # Type and scores
+            # Confidence Score - prominently displayed
+            confidence = h.get("confidence_score", "N/A")
+            conf_interp = h.get("confidence_interpretation", "")
+            
+            # Color code based on confidence level
+            if isinstance(confidence, (int, float)):
+                if confidence >= 80:
+                    conf_color = "#27ae60"  # Green
+                elif confidence >= 60:
+                    conf_color = "#f39c12"  # Orange
+                elif confidence >= 40:
+                    conf_color = "#e67e22"  # Dark orange
+                else:
+                    conf_color = "#e74c3c"  # Red
+                conf_display = f"<font color='{conf_color}'><b>🎯 CONFIDENCE SCORE: {confidence}% ({conf_interp})</b></font>"
+            else:
+                conf_display = f"<b>🎯 CONFIDENCE SCORE:</b> {confidence}"
+            
+            story.append(Paragraph(conf_display, self.styles['CustomBodyText']))
+            
+            # Confidence breakdown if available
+            breakdown = h.get("confidence_breakdown", {})
+            if breakdown:
+                breakdown_text = (
+                    f"Evidence: {breakdown.get('evidence_strength', 'N/A')}/30 | "
+                    f"Logic: {breakdown.get('logical_consistency', 'N/A')}/25 | "
+                    f"Reproducibility: {breakdown.get('reproducibility_potential', 'N/A')}/25 | "
+                    f"Consensus: {breakdown.get('expert_consensus_alignment', 'N/A')}/20"
+                )
+                story.append(Paragraph(f"<i>{breakdown_text}</i>", self.styles['CustomBodyText']))
+            
+            # Type and other scores
             novelty = h.get("novelty_score", "N/A")
             testability = h.get("testability_score", "N/A")
             impact = h.get("impact_score", "N/A")
@@ -614,6 +647,11 @@ class PDFReportGenerator:
             # Statement
             statement = h.get("statement", "No statement provided")
             story.append(Paragraph(f"<b>Statement:</b> {statement}", self.styles['Highlight']))
+            
+            # Producibility Assessment
+            producibility = h.get("producibility_assessment", "")
+            if producibility:
+                story.append(Paragraph(f"<b>Producibility:</b> {producibility}", self.styles['CustomBodyText']))
             
             # Rationale
             rationale = h.get("rationale", "")
@@ -653,17 +691,20 @@ class PDFReportGenerator:
         # Summary table
         story.append(Paragraph("Validation Summary", self.styles['SubsectionHeader']))
         
-        table_data = [["Hypothesis", "Score", "Assessment", "Priority"]]
+        table_data = [["Hypothesis", "Trust", "Score", "Assessment", "Priority"]]
         
         for v in validations:
+            trust_score = v.get("trust_score", "N/A")
+            trust_display = f"{trust_score}%" if isinstance(trust_score, (int, float)) else trust_score
             table_data.append([
-                Paragraph(v.get("hypothesis_title", "")[:40], self.styles['TableCell']),
+                Paragraph(v.get("hypothesis_title", ""), self.styles['TableCell']),
+                trust_display,
                 f"{v.get('overall_score', 'N/A')}/10",
                 v.get("overall_assessment", "N/A"),
                 str(v.get("priority_ranking", "N/A"))
             ])
         
-        table = Table(table_data, colWidths=[2.5*inch, 0.8*inch, 1.2*inch, 0.8*inch])
+        table = Table(table_data, colWidths=[2.2*inch, 0.6*inch, 0.6*inch, 1*inch, 0.7*inch], repeatRows=1)
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3498db')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -682,6 +723,38 @@ class PDFReportGenerator:
         for v in validations[:3]:  # Top 3
             title = v.get("hypothesis_title", "Unknown")
             story.append(Paragraph(f"<b>{title}</b>", self.styles['SubsectionHeader']))
+            
+            # Trust Score prominently displayed
+            trust = v.get("trust_score", "N/A")
+            trust_interp = v.get("trust_interpretation", "")
+            actionability = v.get("actionability", "")
+            
+            if isinstance(trust, (int, float)):
+                if trust >= 75:
+                    trust_color = "#27ae60"  # Green
+                elif trust >= 50:
+                    trust_color = "#f39c12"  # Orange
+                else:
+                    trust_color = "#e74c3c"  # Red
+                trust_display = f"<font color='{trust_color}'><b>🔒 TRUST SCORE: {trust}% - {trust_interp}</b></font>"
+            else:
+                trust_display = f"<b>🔒 TRUST SCORE:</b> {trust}"
+            
+            story.append(Paragraph(trust_display, self.styles['CustomBodyText']))
+            
+            # Trust breakdown if available
+            trust_breakdown = v.get("trust_breakdown", {})
+            if trust_breakdown:
+                breakdown_text = (
+                    f"Evidence Quality: {trust_breakdown.get('evidence_quality', 'N/A')}/30 | "
+                    f"Methodology: {trust_breakdown.get('methodology_soundness', 'N/A')}/25 | "
+                    f"Reproducibility: {trust_breakdown.get('reproducibility_likelihood', 'N/A')}/25 | "
+                    f"Peer Support: {trust_breakdown.get('peer_support', 'N/A')}/20"
+                )
+                story.append(Paragraph(f"<i>{breakdown_text}</i>", self.styles['CustomBodyText']))
+            
+            if actionability:
+                story.append(Paragraph(f"<b>Actionability:</b> {actionability.upper()}", self.styles['CustomBodyText']))
             
             # Strengths
             strengths = v.get("strengths", [])
@@ -782,20 +855,39 @@ class PDFReportGenerator:
         if all_articles:
             story.append(Paragraph("Literature Sources", self.styles['SubsectionHeader']))
             
-            # Show first 20 articles
+            # Create table for better formatting
+            table_data = [["#", "Title", "Authors", "Year"]]
+            
             for i, article in enumerate(all_articles[:20], 1):
-                title = article.get("title", "Untitled")[:80]
+                title = article.get("title", "Untitled")
                 authors = article.get("authors", [])
-                author_str = ", ".join(authors[:3])
-                if len(authors) > 3:
+                author_str = ", ".join(authors[:2])
+                if len(authors) > 2:
                     author_str += " et al."
                 year = article.get("year", "N/A")
-                source = article.get("source", "")
                 
-                story.append(Paragraph(
-                    f"{i}. {title} ({year}) - {author_str} [{source}]",
-                    self.styles['CustomBodyText']
-                ))
+                table_data.append([
+                    str(i),
+                    Paragraph(title, self.styles['TableCell']),
+                    Paragraph(author_str, self.styles['TableCell']),
+                    str(year)
+                ])
+            
+            table = Table(table_data, colWidths=[0.4*inch, 3.2*inch, 1.6*inch, 0.5*inch], repeatRows=1)
+            table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3498db')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, -1), 8),
+                ('ALIGN', (0, 0), (0, -1), 'CENTER'),
+                ('ALIGN', (3, 0), (3, -1), 'CENTER'),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#bdc3c7')),
+                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8f9fa')]),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            story.append(table)
             
             if len(all_articles) > 20:
                 story.append(Paragraph(

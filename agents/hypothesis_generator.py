@@ -71,6 +71,18 @@ Apply the following principles for hypothesis generation:
 For each hypothesis, use the format:
 "If [condition/intervention], then [predicted outcome], because [mechanism/rationale]"
 
+IMPORTANT: Calculate a CONFIDENCE SCORE (0-100%) for each hypothesis:
+- Evidence strength (0-30 points): How much existing literature supports this hypothesis
+- Logical consistency (0-25 points): How well the hypothesis fits established scientific principles
+- Reproducibility potential (0-25 points): How likely experiments would yield consistent results
+- Expert consensus alignment (0-20 points): How well this aligns with current scientific consensus
+
+Provide a confidence_interpretation:
+- 80-100%: HIGH CONFIDENCE - Strong evidence, highly producible
+- 60-79%: MODERATE CONFIDENCE - Reasonable support, worth pursuing
+- 40-59%: LOW CONFIDENCE - Limited evidence, speculative but interesting
+- 0-39%: EXPLORATORY - Highly speculative, needs significant validation
+
 Respond in JSON format:
 {
     "hypotheses": [
@@ -79,6 +91,15 @@ Respond in JSON format:
             "title": "brief title",
             "statement": "formal hypothesis statement",
             "type": "mechanistic|correlational|causal|predictive|descriptive",
+            "confidence_score": 0-100,
+            "confidence_breakdown": {
+                "evidence_strength": 0-30,
+                "logical_consistency": 0-25,
+                "reproducibility_potential": 0-25,
+                "expert_consensus_alignment": 0-20
+            },
+            "confidence_interpretation": "HIGH|MODERATE|LOW|EXPLORATORY",
+            "producibility_assessment": "detailed explanation of how producible/actionable this hypothesis is",
             "novelty_score": 1-10,
             "testability_score": 1-10,
             "impact_score": 1-10,

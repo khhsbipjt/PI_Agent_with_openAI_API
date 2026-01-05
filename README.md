@@ -7,20 +7,31 @@ An AI-powered multi-agent system that simulates scientific expert thinking pathw
 - **🔬 Problem Decomposition**: Breaks down complex biological questions into manageable sub-problems
 - **📚 Literature Research**: Searches PubMed and Semantic Scholar for relevant research
 - **🕸️ Knowledge Graph Construction**: Builds interactive knowledge graphs from extracted entities
-- **💡 Hypothesis Generation**: Generates novel, testable scientific hypotheses
-- **✅ Hypothesis Validation**: Validates hypotheses against existing evidence
-- **📄 PDF Report Generation**: Creates comprehensive research reports
+- **💡 Hypothesis Generation**: Generates novel, testable scientific hypotheses with confidence scores
+- **🎯 Confidence Scoring**: Each hypothesis includes a 0-100% confidence score showing how trustworthy it is
+- **✅ Hypothesis Validation**: Validates hypotheses against existing evidence with trust scores
+- **📄 PDF Report Generation**: Creates comprehensive research reports with full text display
 - **🌐 User-Friendly Web Interface**: No programming knowledge required
 
 ## Quick Start
 
-### 1. Install Dependencies
+### Option 1: Double-Click Launchers (Easiest)
+
+| Platform | File to Double-Click |
+|----------|---------------------|
+| 🍎 **macOS** | `Start Research Agent.command` |
+| 🪟 **Windows** | `start_windows.bat` |
+| 🐧 **Linux** | `start_linux.sh` (may need `chmod +x start_linux.sh` first) |
+
+### Option 2: Command Line (All Platforms)
+
+#### 1. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Run the Application
+#### 2. Run the Application
 
 ```bash
 python run.py
@@ -94,6 +105,10 @@ PI_Agent_2/
 ├── config.py                      # Configuration
 ├── run.py                         # Entry point
 ├── requirements.txt               # Dependencies
+├── Start Research Agent.command   # macOS launcher
+├── start_windows.bat              # Windows launcher
+├── start_linux.sh                 # Linux launcher
+├── START HERE.html                # Getting started guide
 └── README.md                      # This file
 ```
 
@@ -127,7 +142,13 @@ The system generates:
    - Problem decomposition analysis
    - Literature findings
    - Knowledge graph analysis
-   - Generated hypotheses with validation
+   - Generated hypotheses with **confidence scores (0-100%)**:
+     - 🟢 80-100%: HIGH CONFIDENCE - Strong evidence, highly producible
+     - 🟡 60-79%: MODERATE CONFIDENCE - Reasonable support, worth pursuing
+     - 🟠 40-59%: LOW CONFIDENCE - Limited evidence, speculative
+     - 🔴 0-39%: EXPLORATORY - Highly speculative, needs validation
+   - Confidence breakdown (evidence strength, logical consistency, reproducibility, expert consensus)
+   - Validation results with **trust scores** and actionability ratings
    - Recommendations
 
 2. **Interactive Knowledge Graph**: Web-based visualization showing:

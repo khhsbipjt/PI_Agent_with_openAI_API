@@ -20,30 +20,26 @@
             background: rgba(255,255,255,0.1);
             border-radius: 20px;
             backdrop-filter: blur(10px);
-            max-width: 500px;
+            max-width: 600px;
         }
         h1 { font-size: 2em; margin-bottom: 10px; }
         .emoji { font-size: 4em; margin-bottom: 20px; }
-        .instructions {
+        .platform-section {
             background: rgba(0,0,0,0.2);
             padding: 20px;
             border-radius: 10px;
-            margin: 20px 0;
+            margin: 15px 0;
             text-align: left;
         }
-        .step { margin: 10px 0; }
-        .step-num {
-            background: white;
-            color: #764ba2;
-            width: 25px;
-            height: 25px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 10px;
+        .platform-title {
             font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
+        .step { margin: 8px 0; padding-left: 10px; }
         code {
             background: rgba(0,0,0,0.3);
             padding: 2px 8px;
@@ -62,6 +58,17 @@
             transition: transform 0.2s;
         }
         .btn:hover { transform: scale(1.05); }
+        .divider {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        .requirements {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
@@ -70,16 +77,38 @@
         <h1>Life Science Research Agent</h1>
         <p>AI-Powered Scientific Research & Hypothesis Generation</p>
         
-        <div class="instructions">
-            <div class="step"><span class="step-num">1</span> Double-click <code>Start Research Agent.command</code></div>
-            <div class="step"><span class="step-num">2</span> Wait for the browser to open</div>
-            <div class="step"><span class="step-num">3</span> Enter your OpenAI API key</div>
-            <div class="step"><span class="step-num">4</span> Type your research question</div>
-            <div class="step"><span class="step-num">5</span> Get your PDF report!</div>
+        <div class="platform-section">
+            <div class="platform-title">🍎 macOS</div>
+            <div class="step">Double-click <code>Start Research Agent.command</code></div>
         </div>
+        
+        <div class="platform-section">
+            <div class="platform-title">🪟 Windows</div>
+            <div class="step">Double-click <code>start_windows.bat</code></div>
+        </div>
+        
+        <div class="platform-section">
+            <div class="platform-title">🐧 Linux</div>
+            <div class="step">Run <code>bash start_linux.sh</code> in terminal</div>
+            <div class="step" style="font-size: 0.85em; opacity: 0.8;">Or: Right-click → Properties → Permissions → Allow executing</div>
+        </div>
+        
+        <div class="divider">— OR use command line on any system —</div>
+        
+        <div class="platform-section">
+            <div class="platform-title">💻 All Platforms (Command Line)</div>
+            <div class="step">1. Install: <code>pip install -r requirements.txt</code></div>
+            <div class="step">2. Run: <code>python run.py</code></div>
+        </div>
+        
+        <p style="margin-top: 20px;">Then enter your OpenAI API key, type your research question, and get your PDF report!</p>
         
         <p>If the server is already running:</p>
         <a href="http://localhost:5000" class="btn">Open Research Agent →</a>
+        
+        <div class="requirements">
+            <strong>Requirements:</strong> Python 3.8+ and an OpenAI API key
+        </div>
     </div>
 </body>
 </html>

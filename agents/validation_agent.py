@@ -109,6 +109,15 @@ Respond in JSON format:
             },
             "overall_score": 1-10,
             "overall_assessment": "strong|moderate|weak|insufficient",
+            "trust_score": 0-100,
+            "trust_breakdown": {
+                "evidence_quality": 0-30,
+                "methodology_soundness": 0-25,
+                "reproducibility_likelihood": 0-25,
+                "peer_support": 0-20
+            },
+            "trust_interpretation": "HIGHLY TRUSTWORTHY|TRUSTWORTHY|USE WITH CAUTION|SPECULATIVE",
+            "actionability": "immediately actionable|requires further validation|exploratory only",
             "strengths": ["key strengths"],
             "weaknesses": ["key weaknesses"],
             "recommendations": ["specific recommendations for improvement"],
