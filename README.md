@@ -10,7 +10,8 @@ An AI-powered multi-agent system that simulates scientific expert thinking pathw
 - **💡 Hypothesis Generation**: Generates novel, testable scientific hypotheses with confidence scores
 - **🎯 Confidence Scoring**: Each hypothesis includes a 0-100% confidence score showing how trustworthy it is
 - **✅ Hypothesis Validation**: Validates hypotheses against existing evidence with trust scores
-- **📄 PDF Report Generation**: Creates comprehensive research reports with full text display
+- **� Hypothesis Verdict**: Provides a **clear YES/NO conclusion** on whether your original hypothesis is supported by evidence
+- **�📄 PDF Report Generation**: Creates comprehensive research reports with full text display
 - **🌐 User-Friendly Web Interface**: No programming knowledge required
 
 ## Quick Start
@@ -138,6 +139,11 @@ Set these as environment variables or enter them in the web interface.
 The system generates:
 
 1. **PDF Research Report**: Comprehensive document with:
+   - **HYPOTHESIS VERDICT** - Clear answer to your original question:
+     - ✅ SUPPORTED - Evidence strongly supports your hypothesis
+     - ⚠️ PARTIALLY SUPPORTED - Mixed evidence, some support exists
+     - ❌ NOT SUPPORTED - Evidence contradicts or doesn't support
+     - ❓ INCONCLUSIVE - Insufficient evidence to determine
    - Executive summary
    - Problem decomposition analysis
    - Literature findings

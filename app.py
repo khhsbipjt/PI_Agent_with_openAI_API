@@ -190,22 +190,30 @@ def get_research_results(session_id: str):
         return jsonify({"error": "Research not completed yet", "status": session["status"]}), 400
     
     # Prepare results summary (without full context to reduce payload)
-    results = session.get("results", {})
-    final_summary = results.get("final_summary", {})
-    context = results.get("context", {})
+    results = session.get("results", {}) or {}
+    final_summary = results.get("final_summary", {}) or {}
+    context = results.get("context", {}) or {}
+    
+    # Safe access to nested data
+    literature_findings = context.get("literature_findings", []) or []
+    literature_count = sum(
+        len((f.get("pubmed_articles", []) if f else []) or []) + 
+        len((f.get("semantic_scholar_articles", []) if f else []) or [])
+        for f in literature_findings
+    )
+    
+    kg = context.get("knowledge_graph", {}) or {}
+    kg_stats = kg.get("statistics", {}) or {}
     
     return jsonify({
         "session_id": session_id,
         "status": "completed",
         "summary": final_summary,
-        "hypotheses": context.get("hypotheses", []),
-        "validation_results": context.get("validation_results", []),
-        "knowledge_graph_stats": context.get("knowledge_graph", {}).get("statistics", {}),
-        "sub_problems_count": len(context.get("sub_problems", [])),
-        "literature_count": sum(
-            len(f.get("pubmed_articles", [])) + len(f.get("semantic_scholar_articles", []))
-            for f in context.get("literature_findings", [])
-        ),
+        "hypotheses": context.get("hypotheses", []) or [],
+        "validation_results": context.get("validation_results", []) or [],
+        "knowledge_graph_stats": kg_stats,
+        "sub_problems_count": len(context.get("sub_problems", []) or []),
+        "literature_count": literature_count,
         "report_available": session.get("report_path") is not None,
         "kg_available": session.get("kg_html_path") is not None
     })

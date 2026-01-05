@@ -32,9 +32,9 @@ class ValidationAgent(BaseAgent):
             context.metadata["validation_summary"] = validation_results.get("summary", "")
             context.metadata["recommendations"] = validation_results.get("recommendations", [])
             
-            # Calculate overall metrics
-            valid_count = sum(1 for v in context.validation_results 
-                            if v.get("overall_assessment") in ["strong", "moderate"])
+            # Calculate overall metrics with safe type checking
+            valid_count = sum(1 for v in (context.validation_results or [])
+                            if isinstance(v, dict) and v.get("overall_assessment") in ["strong", "moderate"])
             
             response = self.create_response(
                 status="success",
@@ -143,7 +143,12 @@ Respond in JSON format:
 
         # Prepare hypotheses for validation
         hypotheses_text = self._format_hypotheses(context.hypotheses)
-        synthesis = context.metadata.get("literature_synthesis", {})
+        synthesis = context.metadata.get("literature_synthesis", {}) or {}
+        
+        # Safe access to knowledge graph
+        kg = context.knowledge_graph if isinstance(context.knowledge_graph, dict) else {}
+        kg_analysis = kg.get('analysis', {}) if isinstance(kg, dict) else {}
+        central_entities = kg_analysis.get('central_entities', []) if isinstance(kg_analysis, dict) else []
         
         user_prompt = f"""Validate the following scientific hypotheses against the research context:
 
@@ -154,12 +159,12 @@ HYPOTHESES TO VALIDATE:
 {hypotheses_text}
 
 LITERATURE EVIDENCE:
-Key Themes: {synthesis.get('key_themes', [])}
-Research Gaps: {synthesis.get('research_gaps', [])}
-Conflicting Findings: {synthesis.get('conflicting_findings', [])}
+Key Themes: {synthesis.get('key_themes', []) if isinstance(synthesis, dict) else []}
+Research Gaps: {synthesis.get('research_gaps', []) if isinstance(synthesis, dict) else []}
+Conflicting Findings: {synthesis.get('conflicting_findings', []) if isinstance(synthesis, dict) else []}
 
 KNOWLEDGE GRAPH CONTEXT:
-Central Entities: {context.knowledge_graph.get('analysis', {}).get('central_entities', [])}
+Central Entities: {central_entities}
 
 Provide a rigorous scientific evaluation of each hypothesis."""
 
@@ -168,13 +173,33 @@ Provide a rigorous scientific evaluation of each hypothesis."""
     def _format_hypotheses(self, hypotheses: List[Dict]) -> str:
         """Format hypotheses for validation prompt"""
         formatted = []
-        for h in hypotheses:
+        for i, h in enumerate(hypotheses or [], 1):
+            # Handle both dict and string hypotheses
+            if isinstance(h, dict):
+                h_id = h.get('id', i)
+                h_title = h.get('title', 'Untitled')
+                h_statement = h.get('statement', '')
+                h_type = h.get('type', '')
+                h_rationale = h.get('rationale', '')
+                h_evidence = h.get('supporting_evidence', [])
+                h_experiments = h.get('potential_experiments', [])
+                exp_list = [e.get('experiment', '') if isinstance(e, dict) else str(e) for e in (h_experiments or [])]
+            else:
+                # String hypothesis
+                h_id = i
+                h_title = str(h)[:50]
+                h_statement = str(h)
+                h_type = 'general'
+                h_rationale = ''
+                h_evidence = []
+                exp_list = []
+            
             formatted.append(f"""
-HYPOTHESIS {h.get('id', 'N/A')}: {h.get('title', 'Untitled')}
-Statement: {h.get('statement', '')}
-Type: {h.get('type', '')}
-Rationale: {h.get('rationale', '')}
-Supporting Evidence: {h.get('supporting_evidence', [])}
-Proposed Experiments: {[e.get('experiment', '') for e in h.get('potential_experiments', [])]}
+HYPOTHESIS {h_id}: {h_title}
+Statement: {h_statement}
+Type: {h_type}
+Rationale: {h_rationale}
+Supporting Evidence: {h_evidence}
+Proposed Experiments: {exp_list}
 """)
         return "\n---\n".join(formatted)

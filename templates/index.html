@@ -680,6 +680,79 @@
             color: var(--white);
             text-decoration: none;
         }
+
+        /* Verdict Box Styles */
+        .verdict-box {
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 3px solid;
+            margin-bottom: 20px;
+        }
+
+        .verdict-supported {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-color: #28a745;
+        }
+
+        .verdict-partial {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-color: #ffc107;
+        }
+
+        .verdict-not-supported {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-color: #dc3545;
+        }
+
+        .verdict-inconclusive {
+            background: linear-gradient(135deg, #e2e3e5 0%, #d6d8db 100%);
+            border-color: #6c757d;
+        }
+
+        .verdict-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .verdict-icon {
+            font-size: 2.5rem;
+        }
+
+        .verdict-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .verdict-confidence {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .verdict-summary {
+            font-size: 1.1rem;
+            color: var(--dark);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+        }
+
+        .verdict-recommendation {
+            font-size: 1rem;
+            color: var(--dark);
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            text-align: left;
+        }
     </style>
 </head>
 <body>
@@ -816,6 +889,9 @@
 
                 <!-- Summary Tab -->
                 <div class="tab-content active" id="tab-summary">
+                    <!-- Hypothesis Verdict Box -->
+                    <div id="verdictContainer" style="display: none; margin-bottom: 25px;"></div>
+                    
                     <div class="summary-box">
                         <h4>Executive Summary</h4>
                         <p id="executiveSummary">Loading...</p>
@@ -1056,6 +1132,38 @@
             
             // Summary
             const summary = data.summary || {};
+            
+            // HYPOTHESIS VERDICT - Most important!
+            const verdict = summary.hypothesis_verdict || {};
+            const verdictContainer = document.getElementById('verdictContainer');
+            if (verdictContainer && verdict.verdict) {
+                let verdictClass = 'verdict-inconclusive';
+                let verdictIcon = '❓';
+                if (verdict.verdict === 'SUPPORTED') {
+                    verdictClass = 'verdict-supported';
+                    verdictIcon = '✅';
+                } else if (verdict.verdict === 'PARTIALLY_SUPPORTED') {
+                    verdictClass = 'verdict-partial';
+                    verdictIcon = '⚠️';
+                } else if (verdict.verdict === 'NOT_SUPPORTED') {
+                    verdictClass = 'verdict-not-supported';
+                    verdictIcon = '❌';
+                }
+                
+                verdictContainer.innerHTML = `
+                    <div class="verdict-box ${verdictClass}">
+                        <div class="verdict-header">
+                            <span class="verdict-icon">${verdictIcon}</span>
+                            <span class="verdict-title">${verdict.verdict?.replace('_', ' ') || 'ANALYSIS COMPLETE'}</span>
+                        </div>
+                        <div class="verdict-confidence">Confidence: ${verdict.confidence_percentage || 0}%</div>
+                        <div class="verdict-summary">${verdict.verdict_summary || ''}</div>
+                        ${verdict.recommendation ? `<div class="verdict-recommendation"><strong>Recommendation:</strong> ${verdict.recommendation}</div>` : ''}
+                    </div>
+                `;
+                verdictContainer.style.display = 'block';
+            }
+            
             document.getElementById('executiveSummary').textContent = 
                 summary.executive_summary || 'No summary available.';
             document.getElementById('conclusions').textContent = 

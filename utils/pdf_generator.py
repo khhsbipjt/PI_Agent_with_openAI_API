@@ -175,9 +175,11 @@ class PDFReportGenerator:
         # Build content
         story = []
         
-        # Extract context data
-        context = research_data.get("context", {})
-        final_summary = research_data.get("final_summary", {})
+        # Extract context data with safe defaults
+        if not research_data:
+            research_data = {}
+        context = research_data.get("context", {}) or {}
+        final_summary = research_data.get("final_summary", {}) or {}
         
         # Title page
         story.extend(self._create_title_page(context))
@@ -240,6 +242,232 @@ class PDFReportGenerator:
         
         canvas.restoreState()
     
+    def _create_verdict_box(self, verdict_data: Dict[str, Any], context: Dict[str, Any]) -> List:
+        """Create a prominent verdict box showing whether user's hypothesis is supported"""
+        story = []
+        
+        # Safe access with defaults
+        if not verdict_data:
+            verdict_data = {}
+        if not context:
+            context = {}
+            
+        verdict = verdict_data.get("verdict", "UNCERTAIN") or "UNCERTAIN"
+        # Use possibility_score (intuitive: high = likely, low = unlikely)
+        possibility_score = verdict_data.get("possibility_score", 50) or 50
+        summary = verdict_data.get("verdict_summary", "") or ""
+        explanation = verdict_data.get("detailed_explanation", "") or ""
+        recommendation = verdict_data.get("recommendation", "") or ""
+        
+        # Determine colors and text based on possibility score (intuitive!)
+        if possibility_score >= 70:
+            bg_color = colors.HexColor('#d4edda')  # Light green
+            border_color = colors.HexColor('#28a745')  # Green
+            icon = "✅"
+            verdict_text = "LIKELY POSSIBLE"
+        elif possibility_score >= 40:
+            bg_color = colors.HexColor('#fff3cd')  # Light yellow
+            border_color = colors.HexColor('#ffc107')  # Yellow
+            icon = "⚠️"
+            verdict_text = "UNCERTAIN"
+        else:
+            bg_color = colors.HexColor('#f8d7da')  # Light red
+            border_color = colors.HexColor('#dc3545')  # Red
+            icon = "❌"
+            verdict_text = "UNLIKELY / NOT POSSIBLE"
+        
+        # Create verdict box style
+        verdict_style = ParagraphStyle(
+            'VerdictTitle',
+            parent=self.styles['Normal'],
+            fontSize=16,
+            textColor=border_color,
+            alignment=TA_CENTER,
+            spaceAfter=5
+        )
+        
+        # Original hypothesis reminder
+        original_query = context.get("original_query", "")
+        story.append(Paragraph(
+            f"<b>Your Research Question:</b> {original_query}",
+            self.styles['CustomBodyText']
+        ))
+        story.append(Spacer(1, 0.15*inch))
+        
+        # Verdict header
+        story.append(Paragraph(f"<b>{icon} {verdict_text}</b>", verdict_style))
+        
+        # POSSIBILITY SCORE - intuitive: high = likely, low = unlikely
+        score_style = ParagraphStyle(
+            'PossibilityScore',
+            parent=self.styles['Normal'],
+            fontSize=14,
+            textColor=border_color,
+            alignment=TA_CENTER
+        )
+        story.append(Paragraph(f"<b>Possibility Score: {possibility_score}%</b>", score_style))
+        story.append(Spacer(1, 0.05*inch))
+        
+        # Score explanation
+        if possibility_score >= 70:
+            score_explanation = "High possibility - Strong evidence supports this hypothesis"
+        elif possibility_score >= 40:
+            score_explanation = "Uncertain - Mixed or insufficient evidence"
+        else:
+            score_explanation = "Low possibility - Evidence contradicts this hypothesis"
+        story.append(Paragraph(f"<i>{score_explanation}</i>", self.styles['CustomBodyText']))
+        
+        # Possibility factors breakdown if available
+        poss_factors = verdict_data.get("possibility_factors", {})
+        if poss_factors:
+            factors_text = []
+            for factor, data in poss_factors.items():
+                if isinstance(data, dict):
+                    score = data.get("score", 0)
+                    factors_text.append(f"{factor.replace('_', ' ').title()}: {score}/25")
+            if factors_text:
+                story.append(Paragraph(f"<i>{' | '.join(factors_text)}</i>", self.styles['CustomBodyText']))
+        
+        story.append(Spacer(1, 0.1*inch))
+        
+        # Verdict summary in highlight box
+        if summary:
+            story.append(Paragraph(f"<b>{summary}</b>", self.styles['Highlight']))
+        
+        # If hypothesis is UNLIKELY - show why clearly
+        if_unlikely = verdict_data.get("if_hypothesis_is_unlikely", {})
+        if if_unlikely and possibility_score < 40:
+            story.append(Spacer(1, 0.15*inch))
+            story.append(Paragraph("<b>⚠️ Why This Hypothesis Has Low Possibility:</b>", self.styles['SubsectionHeader']))
+            
+            why_fails = if_unlikely.get("why_it_fails", "")
+            if why_fails:
+                story.append(Paragraph(why_fails, self.styles['CustomBodyText']))
+            
+            key_contradictions = if_unlikely.get("key_contradictions", [])
+            if key_contradictions:
+                story.append(Paragraph("<b>Key Contradictions:</b>", self.styles['CustomBodyText']))
+                for contradiction in key_contradictions[:5]:
+                    story.append(Paragraph(f"✗ {contradiction}", self.styles['CustomBodyText']))
+            
+            what_instead = if_unlikely.get("what_evidence_shows_instead", "")
+            if what_instead:
+                story.append(Paragraph(f"<b>What Evidence Actually Shows:</b> {what_instead}", self.styles['CustomBodyText']))
+        
+        # Detailed explanation
+        if explanation:
+            story.append(Paragraph("<b>Detailed Analysis:</b>", self.styles['SubsectionHeader']))
+            story.append(Paragraph(explanation, self.styles['CustomBodyText']))
+        
+        # Evidence breakdown by sub-problem
+        evidence_breakdown = verdict_data.get("evidence_breakdown", {})
+        sub_problem_analysis = evidence_breakdown.get("sub_problem_analysis", [])
+        if sub_problem_analysis:
+            story.append(Spacer(1, 0.15*inch))
+            story.append(Paragraph("<b>Evidence Breakdown by Research Question:</b>", self.styles['SubsectionHeader']))
+            
+            for sp in sub_problem_analysis[:8]:
+                if not sp:
+                    continue
+                
+                # Get possibility score for this sub-problem (intuitive!)
+                sp_score = sp.get("possibility_score", 50)
+                
+                # Color code by possibility score
+                if sp_score >= 60:
+                    icon = "✅"
+                elif sp_score >= 40:
+                    icon = "➖"
+                else:
+                    icon = "❌"
+                
+                # Display sub-problem with possibility score (intuitive!)
+                sp_text = f"<b>{icon} {sp.get('sub_problem', 'Sub-problem')}:</b> Possibility: {sp_score}%"
+                story.append(Paragraph(sp_text, self.styles['CustomBodyText']))
+                
+                finding = sp.get("finding", "")
+                if finding:
+                    story.append(Paragraph(f"<i>Finding: {finding}</i>", self.styles['Quote']))
+                
+                explanation_sp = sp.get("explanation", "")
+                if explanation_sp:
+                    story.append(Paragraph(f"→ {explanation_sp}", self.styles['CustomBodyText']))
+                
+                story.append(Spacer(1, 0.05*inch))
+        
+        # Supporting evidence with details
+        supporting_detailed = evidence_breakdown.get("supporting_evidence", [])
+        if supporting_detailed:
+            story.append(Paragraph("<b>Supporting Evidence:</b>", self.styles['SubsectionHeader']))
+            for ev in supporting_detailed[:5]:
+                if isinstance(ev, dict):
+                    strength = ev.get("strength", "moderate")
+                    story.append(Paragraph(
+                        f"✓ <b>[{strength.upper()}]</b> {ev.get('evidence', '')}",
+                        self.styles['CustomBodyText']
+                    ))
+                    if ev.get("explanation"):
+                        story.append(Paragraph(f"  → {ev.get('explanation')}", self.styles['Quote']))
+                else:
+                    story.append(Paragraph(f"✓ {ev}", self.styles['CustomBodyText']))
+        
+        # Contradicting evidence with details
+        contradicting_detailed = evidence_breakdown.get("contradicting_evidence", [])
+        if contradicting_detailed:
+            story.append(Paragraph("<b>Contradicting Evidence:</b>", self.styles['SubsectionHeader']))
+            for ev in contradicting_detailed[:5]:
+                if isinstance(ev, dict):
+                    strength = ev.get("strength", "moderate")
+                    story.append(Paragraph(
+                        f"✗ <b>[{strength.upper()}]</b> {ev.get('evidence', '')}",
+                        self.styles['CustomBodyText']
+                    ))
+                    if ev.get("explanation"):
+                        story.append(Paragraph(f"  → {ev.get('explanation')}", self.styles['Quote']))
+                else:
+                    story.append(Paragraph(f"✗ {ev}", self.styles['CustomBodyText']))
+        
+        # Simple lists if no detailed breakdown
+        if not supporting_detailed:
+            supporting = verdict_data.get("supporting_evidence", [])
+            if supporting:
+                story.append(Paragraph("<b>Supporting Evidence:</b>", self.styles['CustomBodyText']))
+                for ev in supporting[:5]:
+                    story.append(Paragraph(f"✓ {ev}", self.styles['CustomBodyText']))
+        
+        if not contradicting_detailed:
+            contradicting = verdict_data.get("contradicting_evidence", [])
+            if contradicting:
+                story.append(Paragraph("<b>Contradicting Evidence:</b>", self.styles['CustomBodyText']))
+                for ev in contradicting[:5]:
+                    story.append(Paragraph(f"✗ {ev}", self.styles['CustomBodyText']))
+        
+        # Scientific consensus
+        consensus = verdict_data.get("scientific_consensus", {})
+        if consensus and consensus.get("alignment"):
+            story.append(Spacer(1, 0.1*inch))
+            alignment = consensus.get("alignment", "")
+            story.append(Paragraph(
+                f"<b>Scientific Consensus:</b> {alignment.replace('_', ' ')}",
+                self.styles['CustomBodyText']
+            ))
+            if consensus.get("explanation"):
+                story.append(Paragraph(consensus.get("explanation"), self.styles['Quote']))
+        
+        # Key caveats
+        caveats = verdict_data.get("key_caveats", [])
+        if caveats:
+            story.append(Paragraph("<b>Important Caveats:</b>", self.styles['CustomBodyText']))
+            for caveat in caveats[:3]:
+                story.append(Paragraph(f"• {caveat}", self.styles['CustomBodyText']))
+        
+        # Recommendation
+        if recommendation:
+            story.append(Spacer(1, 0.1*inch))
+            story.append(Paragraph(f"<b>Recommendation:</b> {recommendation}", self.styles['Highlight']))
+        
+        return story
+    
     def _create_title_page(self, context: Dict[str, Any]) -> List:
         """Create title page"""
         story = []
@@ -299,8 +527,14 @@ class PDFReportGenerator:
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#3498db')))
         story.append(Spacer(1, 0.2*inch))
         
+        # HYPOTHESIS VERDICT - Most important part!
+        verdict_data = final_summary.get("hypothesis_verdict", {}) if final_summary else {}
+        if verdict_data and isinstance(verdict_data, dict):
+            story.extend(self._create_verdict_box(verdict_data, context))
+            story.append(Spacer(1, 0.3*inch))
+        
         # Main summary
-        exec_summary = final_summary.get("executive_summary", "No summary available.")
+        exec_summary = final_summary.get("executive_summary", "No summary available.") if final_summary else "No summary available."
         story.append(Paragraph(exec_summary, self.styles['CustomBodyText']))
         
         story.append(Spacer(1, 0.2*inch))
