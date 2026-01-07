@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧬 Life Science Research Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2ecc71;
+            --accent: #9b59b6;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #7f8c8d;
+            --white: #ffffff;
+            --error: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--white);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 25px 30px;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .form-group small {
+            display: block;
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid var(--light);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group .form-control {
+            padding-right: 50px;
+        }
+
+        .input-group .toggle-visibility {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #d5dbdb;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary) 0%, #27ae60 100%);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-lg {
+            padding: 18px 40px;
+            font-size: 1.1rem;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            display: none;
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 1px solid var(--light);
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-header h3 {
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .progress-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .progress-bar-container {
+            background: var(--light);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .progress-status i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Stages */
+        .stages {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .stage {
+            text-align: center;
+            padding: 15px 10px;
+            background: var(--white);
+            border-radius: 10px;
+            border: 2px solid var(--light);
+            transition: all 0.3s ease;
+        }
+
+        .stage.active {
+            border-color: var(--primary);
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .stage.completed {
+            border-color: var(--secondary);
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .stage-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1rem;
+            color: var(--gray);
+        }
+
+        .stage.active .stage-icon {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .stage.completed .stage-icon {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .stage-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .stage.active .stage-label,
+        .stage.completed .stage-label {
+            color: var(--dark);
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, var(--secondary) 0%, #27ae60 100%);
+            color: var(--white);
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .results-header h2 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .results-body {
+            padding: 30px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, var(--white) 100%);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid var(--light);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--light);
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: var(--dark);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Summary Section */
+        .summary-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .summary-box h4 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .summary-box p {
+            color: var(--dark);
+            line-height: 1.7;
+        }
+
+        /* Hypothesis Cards */
+        .hypothesis-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--light);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .hypothesis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .hypothesis-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .hypothesis-badge {
+            background: var(--primary);
+            color: var(--white);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .hypothesis-statement {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-style: italic;
+            color: var(--dark);
+        }
+
+        .hypothesis-scores {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .score-value {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Key Findings */
+        .findings-list {
+            list-style: none;
+        }
+
+        .findings-list li {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--light);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .findings-list li:last-child {
+            border-bottom: none;
+        }
+
+        .finding-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(52, 152, 219, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .finding-content strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .finding-content span {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Knowledge Graph Frame */
+        .kg-frame {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 15px;
+            background: var(--white);
+        }
+
+        /* Logs */
+        .logs-container {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid #2a2a3e;
+            color: #a0a0a0;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: #6b6b8d;
+            margin-right: 10px;
+        }
+
+        .log-stage {
+            color: #3498db;
+            margin-right: 10px;
+        }
+
+        .log-message {
+            color: #e0e0e0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .stages {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--white);
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        /* Verdict Box Styles */
+        .verdict-box {
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 3px solid;
+            margin-bottom: 20px;
+        }
+
+        .verdict-supported {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-color: #28a745;
+        }
+
+        .verdict-partial {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-color: #ffc107;
+        }
+
+        .verdict-not-supported {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-color: #dc3545;
+        }
+
+        .verdict-inconclusive {
+            background: linear-gradient(135deg, #e2e3e5 0%, #d6d8db 100%);
+            border-color: #6c757d;
+        }
+
+        .verdict-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .verdict-icon {
+            font-size: 2.5rem;
+        }
+
+        .verdict-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .verdict-confidence {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .verdict-summary {
+            font-size: 1.1rem;
+            color: var(--dark);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+        }
+
+        .verdict-recommendation {
+            font-size: 1rem;
+            color: var(--dark);
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 Life Science Research Agent</h1>
+            <p>AI-Powered Scientific Research Analysis & Hypothesis Generation</p>
+        </header>
+
+        <!-- Input Form -->
+        <div class="main-card" id="inputCard">
+            <div class="card-header">
+                <h2><i class="fas fa-microscope"></i> Start Your Research</h2>
+            </div>
+            <div class="card-body">
+                <form id="researchForm">
+                    <div class="form-group">
+                        <label for="apiKey">OpenAI API Key</label>
+                        <div class="input-group">
+                            <input type="password" id="apiKey" class="form-control" 
+                                   placeholder="sk-..." required>
+                            <button type="button" class="toggle-visibility" onclick="toggleApiKeyVisibility()">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small>Your API key is only used for this session and never stored.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="researchQuery">Research Question</label>
+                        <textarea id="researchQuery" class="form-control" 
+                                  placeholder="Enter your life science research question...&#10;&#10;Example: What are the molecular mechanisms underlying Alzheimer's disease progression and potential therapeutic targets?"
+                                  required></textarea>
+                        <small>Be specific and detailed for better results. The agent will analyze your question, search literature, build knowledge graphs, and generate hypotheses.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBtn">
+                        <i class="fas fa-rocket"></i>
+                        Start Research Analysis
+                    </button>
+                </form>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="progress-section" id="progressSection">
+                <div class="progress-header">
+                    <h3>Research in Progress</h3>
+                    <span class="progress-percentage" id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-status">
+                    <i class="fas fa-circle-notch"></i>
+                    <span id="progressMessage">Initializing...</span>
+                </div>
+
+                <div class="stages">
+                    <div class="stage" id="stage1">
+                        <div class="stage-icon"><i class="fas fa-puzzle-piece"></i></div>
+                        <div class="stage-label">Problem<br>Decomposition</div>
+                    </div>
+                    <div class="stage" id="stage2">
+                        <div class="stage-icon"><i class="fas fa-book"></i></div>
+                        <div class="stage-label">Literature<br>Research</div>
+                    </div>
+                    <div class="stage" id="stage3">
+                        <div class="stage-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="stage-label">Knowledge<br>Graph</div>
+                    </div>
+                    <div class="stage" id="stage4">
+                        <div class="stage-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="stage-label">Hypothesis<br>Generation</div>
+                    </div>
+                    <div class="stage" id="stage5">
+                        <div class="stage-icon"><i class="fas fa-check-double"></i></div>
+                        <div class="stage-label">Validation</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <h4 style="margin-bottom: 15px; color: var(--dark);">Activity Log</h4>
+                    <div class="logs-container" id="logsContainer">
+                        <div class="log-entry">
+                            <span class="log-time">--:--:--</span>
+                            <span class="log-message">Waiting to start...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="main-card results-section" id="resultsSection">
+            <div class="results-header">
+                <h2><i class="fas fa-check-circle"></i> Research Complete</h2>
+                <div class="download-buttons">
+                    <button class="btn btn-secondary" onclick="downloadReport()">
+                        <i class="fas fa-file-pdf"></i> Download PDF Report
+                    </button>
+                    <button class="btn btn-secondary" onclick="openKnowledgeGraph()">
+                        <i class="fas fa-project-diagram"></i> View Knowledge Graph
+                    </button>
+                </div>
+            </div>
+            <div class="results-body">
+                <!-- Stats -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSubproblems">-</div>
+                        <div class="stat-label">Sub-problems Analyzed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statArticles">-</div>
+                        <div class="stat-label">Articles Reviewed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statEntities">-</div>
+                        <div class="stat-label">Entities Identified</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statHypotheses">-</div>
+                        <div class="stat-label">Hypotheses Generated</div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs">
+                    <div class="tab active" data-tab="summary">Executive Summary</div>
+                    <div class="tab" data-tab="hypotheses">Hypotheses</div>
+                    <div class="tab" data-tab="findings">Key Findings</div>
+                    <div class="tab" data-tab="graph">Knowledge Graph</div>
+                </div>
+
+                <!-- Summary Tab -->
+                <div class="tab-content active" id="tab-summary">
+                    <!-- Hypothesis Verdict Box -->
+                    <div id="verdictContainer" style="display: none; margin-bottom: 25px;"></div>
+                    
+                    <div class="summary-box">
+                        <h4>Executive Summary</h4>
+                        <p id="executiveSummary">Loading...</p>
+                    </div>
+                    <div class="summary-box">
+                        <h4>Conclusions</h4>
+                        <p id="conclusions">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Hypotheses Tab -->
+                <div class="tab-content" id="tab-hypotheses">
+                    <div id="hypothesesContainer">
+                        <!-- Hypothesis cards will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Findings Tab -->
+                <div class="tab-content" id="tab-findings">
+                    <ul class="findings-list" id="findingsList">
+                        <!-- Findings will be inserted here -->
+                    </ul>
+                </div>
+
+                <!-- Knowledge Graph Tab -->
+                <div class="tab-content" id="tab-graph">
+                    <iframe class="kg-frame" id="kgFrame" src="about:blank"></iframe>
+                </div>
+
+                <!-- New Research Button -->
+                <div style="margin-top: 30px; text-align: center;">
+                    <button class="btn btn-primary btn-lg" onclick="startNewResearch()">
+                        <i class="fas fa-plus"></i> Start New Research
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Powered by OpenAI GPT-4 | Built for Life Science Researchers</p>
+        </footer>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Global state
+        let currentSessionId = null;
+        let statusCheckInterval = null;
+
+        // DOM Elements
+        const researchForm = document.getElementById('researchForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const progressSection = document.getElementById('progressSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const inputCard = document.getElementById('inputCard');
+
+        // Toggle API key visibility
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('apiKey');
+            const icon = document.querySelector('.toggle-visibility i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+
+        // Form submission
+        researchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const query = document.getElementById('researchQuery').value.trim();
+            
+            if (!apiKey || !query) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            // Disable form
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Starting Research...';
+            
+            try {
+                const response = await fetch('/api/research/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: apiKey, query: query })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentSessionId = data.session_id;
+                    showProgressSection();
+                    startStatusPolling();
+                } else {
+                    throw new Error(data.error || 'Failed to start research');
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Start Research Analysis';
+            }
+        });
+
+        // Show progress section
+        function showProgressSection() {
+            progressSection.classList.add('active');
+            resultsSection.classList.remove('active');
+        }
+
+        // Start polling for status
+        function startStatusPolling() {
+            statusCheckInterval = setInterval(checkStatus, 2000);
+        }
+
+        // Check research status
+        async function checkStatus() {
+            if (!currentSessionId) return;
+            
+            try {
+                const response = await fetch(`/api/research/status/${currentSessionId}`);
+                const data = await response.json();
+                
+                // Update progress
+                updateProgress(data.progress, data.current_stage, data.message);
+                updateLogs(data.logs);
+                
+                if (data.status === 'completed') {
+                    clearInterval(statusCheckInterval);
+                    await loadResults();
+                } else if (data.status === 'error') {
+                    clearInterval(statusCheckInterval);
+                    showErrorMessage(data.message);
+                    resetForm();
+                }
+            } catch (error) {
+                console.error('Status check error:', error);
+            }
+        }
+
+        // Update progress display
+        function updateProgress(progress, stage, message) {
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressPercent').textContent = `${progress}%`;
+            document.getElementById('progressMessage').textContent = message;
+            
+            // Update stage indicators
+            const stages = ['Problem Decomposition', 'Literature Research', 
+                          'Knowledge Graph', 'Hypothesis Generation', 'Validation'];
+            const stageMap = {
+                'Problem Decomposition': 'stage1',
+                'Literature Research': 'stage2',
+                'Knowledge Graph Construction': 'stage3',
+                'Hypothesis Generation': 'stage4',
+                'Hypothesis Validation': 'stage5',
+                'Finalization': 'stage5',
+                'Complete': 'stage5'
+            };
+            
+            // Reset all stages
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`stage${i}`).classList.remove('active', 'completed');
+            }
+            
+            // Mark completed stages
+            const currentStageId = stageMap[stage];
+            if (currentStageId) {
+                const currentStageNum = parseInt(currentStageId.replace('stage', ''));
+                for (let i = 1; i < currentStageNum; i++) {
+                    document.getElementById(`stage${i}`).classList.add('completed');
+                }
+                document.getElementById(currentStageId).classList.add('active');
+            }
+        }
+
+        // Update activity logs
+        function updateLogs(logs) {
+            const container = document.getElementById('logsContainer');
+            container.innerHTML = logs.map(log => `
+                <div class="log-entry">
+                    <span class="log-time">${new Date(log.timestamp).toLocaleTimeString()}</span>
+                    <span class="log-stage">[${log.stage}]</span>
+                    <span class="log-message">${log.message}</span>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Load results
+        async function loadResults() {
+            try {
+                const response = await fetch(`/api/research/results/${currentSessionId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResults(data);
+                    showResultsSection();
+                } else {
+                    throw new Error(data.error || 'Failed to load results');
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+
+        // Display results
+        function displayResults(data) {
+            // Stats
+            document.getElementById('statSubproblems').textContent = data.sub_problems_count || 0;
+            document.getElementById('statArticles').textContent = data.literature_count || 0;
+            document.getElementById('statEntities').textContent = data.knowledge_graph_stats?.total_nodes || 0;
+            document.getElementById('statHypotheses').textContent = data.hypotheses?.length || 0;
+            
+            // Summary
+            const summary = data.summary || {};
+            
+            // HYPOTHESIS VERDICT - Most important!
+            const verdict = summary.hypothesis_verdict || {};
+            const verdictContainer = document.getElementById('verdictContainer');
+            if (verdictContainer && verdict.verdict) {
+                let verdictClass = 'verdict-inconclusive';
+                let verdictIcon = '❓';
+                if (verdict.verdict === 'SUPPORTED') {
+                    verdictClass = 'verdict-supported';
+                    verdictIcon = '✅';
+                } else if (verdict.verdict === 'PARTIALLY_SUPPORTED') {
+                    verdictClass = 'verdict-partial';
+                    verdictIcon = '⚠️';
+                } else if (verdict.verdict === 'NOT_SUPPORTED') {
+                    verdictClass = 'verdict-not-supported';
+                    verdictIcon = '❌';
+                }
+                
+                verdictContainer.innerHTML = `
+                    <div class="verdict-box ${verdictClass}">
+                        <div class="verdict-header">
+                            <span class="verdict-icon">${verdictIcon}</span>
+                            <span class="verdict-title">${verdict.verdict?.replace('_', ' ') || 'ANALYSIS COMPLETE'}</span>
+                        </div>
+                        <div class="verdict-confidence">Confidence: ${verdict.confidence_percentage || 0}%</div>
+                        <div class="verdict-summary">${verdict.verdict_summary || ''}</div>
+                        ${verdict.recommendation ? `<div class="verdict-recommendation"><strong>Recommendation:</strong> ${verdict.recommendation}</div>` : ''}
+                    </div>
+                `;
+                verdictContainer.style.display = 'block';
+            }
+            
+            document.getElementById('executiveSummary').textContent = 
+                summary.executive_summary || 'No summary available.';
+            document.getElementById('conclusions').textContent = 
+                summary.conclusions || 'No conclusions available.';
+            
+            // Hypotheses
+            const hypothesesContainer = document.getElementById('hypothesesContainer');
+            hypothesesContainer.innerHTML = (data.hypotheses || []).map((h, i) => `
+                <div class="hypothesis-card">
+                    <div class="hypothesis-header">
+                        <div class="hypothesis-title">${h.title || `Hypothesis ${i + 1}`}</div>
+                        <span class="hypothesis-badge">${h.type || 'General'}</span>
+                    </div>
+                    <div class="hypothesis-statement">${h.statement || 'No statement provided'}</div>
+                    <div class="hypothesis-scores">
+                        <div class="score-item">
+                            <span class="score-label">Novelty:</span>
+                            <span class="score-value">${h.novelty_score || 'N/A'}/10</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">Testability:</span>
+                            <span class="score-value">${h.testability_score || 'N/A'}/10</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">Impact:</span>
+                            <span class="score-value">${h.impact_score || 'N/A'}/10</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Key findings
+            const findingsList = document.getElementById('findingsList');
+            const findings = summary.key_findings || [];
+            findingsList.innerHTML = findings.map(f => `
+                <li>
+                    <div class="finding-icon"><i class="fas fa-star"></i></div>
+                    <div class="finding-content">
+                        <strong>${typeof f === 'object' ? f.finding : f}</strong>
+                        <span>${typeof f === 'object' ? f.significance : ''}</span>
+                    </div>
+                </li>
+            `).join('') || '<li>No key findings available.</li>';
+            
+            // Load knowledge graph
+            if (data.kg_available) {
+                document.getElementById('kgFrame').src = `/api/research/knowledge-graph/${currentSessionId}`;
+            }
+        }
+
+        // Show results section
+        function showResultsSection() {
+            progressSection.classList.remove('active');
+            resultsSection.classList.add('active');
+            showToast('Research completed successfully!', 'success');
+        }
+
+        // Download PDF report
+        function downloadReport() {
+            if (currentSessionId) {
+                window.open(`/api/research/report/${currentSessionId}`, '_blank');
+            }
+        }
+
+        // Open knowledge graph
+        function openKnowledgeGraph() {
+            if (currentSessionId) {
+                window.open(`/api/research/knowledge-graph/${currentSessionId}`, '_blank');
+            }
+        }
+
+        // Start new research
+        function startNewResearch() {
+            currentSessionId = null;
+            resultsSection.classList.remove('active');
+            progressSection.classList.remove('active');
+            document.getElementById('researchQuery').value = '';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Start Research Analysis';
+            
+            // Reset stages
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`stage${i}`).classList.remove('active', 'completed');
+            }
+        }
+
+        // Show error message with more details
+        function showErrorMessage(message) {
+            showToast(message, 'error');
+            
+            // Also update the progress section to show the error
+            document.getElementById('progressMessage').innerHTML = `<span style="color: var(--error);">${message}</span>`;
+            document.querySelector('.progress-status i').classList.remove('fa-circle-notch');
+            document.querySelector('.progress-status i').classList.add('fa-exclamation-triangle');
+            document.querySelector('.progress-status i').style.animation = 'none';
+            document.querySelector('.progress-status i').style.color = 'var(--error)';
+        }
+
+        // Reset form
+        function resetForm() {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Start Research Analysis';
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active to clicked tab and corresponding content
+                tab.classList.add('active');
+                const contentId = `tab-${tab.dataset.tab}`;
+                document.getElementById(contentId).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

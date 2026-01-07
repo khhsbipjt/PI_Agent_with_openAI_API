@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Knowledge Graph Visualization</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f6fa;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .container {
+            display: flex;
+            height: calc(100vh - 120px);
+        }
+        #network {
+            flex: 1;
+            background: white;
+            border-right: 1px solid #ddd;
+        }
+        .sidebar {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .legend {
+            margin-bottom: 20px;
+        }
+        .legend h3 {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .legend-items span {
+            font-size: 12px;
+        }
+        .node-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .node-info h3 {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        #selected-node {
+            font-size: 13px;
+            color: #666;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .controls button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            font-size: 12px;
+        }
+        .controls button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧬 Knowledge Graph</h1>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">7</div>
+                <div class="stat-label">Entities</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">7</div>
+                <div class="stat-label">Relationships</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">5</div>
+                <div class="stat-label">Entity Types</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div id="network"></div>
+        <div class="sidebar">
+            <div class="controls">
+                <button onclick="network.fit()">Fit to Screen</button>
+                <button onclick="togglePhysics()">Toggle Physics</button>
+            </div>
+            
+            <div class="legend">
+                <h3>Entity Types</h3>
+                <div class="legend-items">
+                    <span style="color:#1abc9c;">●</span> CELL_TYPE <span style="color:#7f8c8d;">●</span> CONCEPT <span style="color:#9b59b6;">●</span> DISEASE <span style="color:#2ecc71;">●</span> PATHWAY <span style="color:#3498db;">●</span> PROTEIN
+                </div>
+            </div>
+            
+            <div class="node-info">
+                <h3>Selected Node</h3>
+                <div id="selected-node">Click on a node to see details</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        var nodes = new vis.DataSet([{"id": "entity_1", "label": "LC-Plasma", "title": "<b>LC-Plasma</b><br>Type: CONCEPT<br>A plasma-derived factor or component that influences immune responses.", "color": {"background": "#7f8c8d", "border": "#7f8c8d", "highlight": {"background": "#7f8c8d", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_2", "label": "IFN-a", "title": "<b>IFN-a</b><br>Type: PROTEIN<br>A cytokine involved in antiviral responses.", "color": {"background": "#3498db", "border": "#3498db", "highlight": {"background": "#3498db", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_3", "label": "pDC", "title": "<b>pDC</b><br>Type: CELL_TYPE<br>A type of immune cell known for producing large amounts of interferons in response to viral infections.", "color": {"background": "#1abc9c", "border": "#1abc9c", "highlight": {"background": "#1abc9c", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_4", "label": "virus infection", "title": "<b>virus infection</b><br>Type: DISEASE<br>The invasion and multiplication of viruses in host cells.", "color": {"background": "#9b59b6", "border": "#9b59b6", "highlight": {"background": "#9b59b6", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 25}, {"id": "entity_5", "label": "STING-STAT6 pathway", "title": "<b>STING-STAT6 pathway</b><br>Type: PATHWAY<br>A signaling pathway involved in IFN-a production and immune modulation.", "color": {"background": "#2ecc71", "border": "#2ecc71", "highlight": {"background": "#2ecc71", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "entity_6", "label": "JAK/STAT pathway", "title": "<b>JAK/STAT pathway</b><br>Type: PATHWAY<br>A signaling pathway pivotal in modulating immune responses and IFN-a production.", "color": {"background": "#2ecc71", "border": "#2ecc71", "highlight": {"background": "#2ecc71", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}, {"id": "entity_7", "label": "DDX41", "title": "<b>DDX41</b><br>Type: PROTEIN<br>A protein involved in innate immune signaling, suggesting a potential mechanism for IFN-a induction in pDCs.", "color": {"background": "#3498db", "border": "#3498db", "highlight": {"background": "#3498db", "border": "#2c3e50"}}, "font": {"color": "#ffffff"}, "shape": "dot", "size": 20}]);
+        var edges = new vis.DataSet([{"from": "entity_1", "to": "entity_2", "label": "INDUCES", "title": "LC-Plasma induces IFN-a secretion.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_1", "to": "entity_3", "label": "INTERACTS_WITH", "title": "LC-Plasma components interact with pDCs to modulate immune responses.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_3", "to": "entity_2", "label": "PRODUCES", "title": "pDCs produce IFN-a during viral infections.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_4", "to": "entity_3", "label": "ACTIVATES", "title": "Virus infection activates pDCs.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_5", "to": "entity_2", "label": "INVOLVED_IN", "title": "STING-STAT6 pathway is involved in IFN-a production.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_6", "to": "entity_2", "label": "INVOLVED_IN", "title": "JAK/STAT pathway is involved in IFN-a production.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}, {"from": "entity_7", "to": "entity_2", "label": "INVOLVED_IN", "title": "DDX41 is involved in the signaling pathways for IFN-a induction.", "arrows": "to", "color": {"color": "#7f8c8d", "highlight": "#2c3e50"}, "font": {"size": 10, "align": "middle"}}]);
+        
+        var container = document.getElementById('network');
+        var data = { nodes: nodes, edges: edges };
+        
+        var options = {
+            physics: {
+                enabled: true,
+                solver: 'forceAtlas2Based',
+                forceAtlas2Based: {
+                    gravitationalConstant: -50,
+                    centralGravity: 0.01,
+                    springLength: 100,
+                    springConstant: 0.08
+                },
+                stabilization: {
+                    iterations: 100
+                }
+            },
+            interaction: {
+                hover: true,
+                tooltipDelay: 200,
+                zoomView: true,
+                dragView: true
+            },
+            nodes: {
+                borderWidth: 2,
+                shadow: true
+            },
+            edges: {
+                smooth: {
+                    type: 'continuous'
+                },
+                shadow: true
+            }
+        };
+        
+        var network = new vis.Network(container, data, options);
+        var physicsEnabled = true;
+        
+        function togglePhysics() {
+            physicsEnabled = !physicsEnabled;
+            network.setOptions({ physics: { enabled: physicsEnabled } });
+        }
+        
+        network.on("click", function(params) {
+            if (params.nodes.length > 0) {
+                var nodeId = params.nodes[0];
+                var node = nodes.get(nodeId);
+                var connections = network.getConnectedNodes(nodeId);
+                
+                var html = '<strong>' + node.label + '</strong><br>';
+                html += '<small style="color:#888;">ID: ' + node.id + '</small><br><br>';
+                html += '<strong>Connections:</strong> ' + connections.length + '<br><br>';
+                
+                if (connections.length > 0) {
+                    html += '<strong>Connected to:</strong><br>';
+                    connections.slice(0, 10).forEach(function(connId) {
+                        var connNode = nodes.get(connId);
+                        if (connNode) {
+                            html += '• ' + connNode.label + '<br>';
+                        }
+                    });
+                    if (connections.length > 10) {
+                        html += '... and ' + (connections.length - 10) + ' more';
+                    }
+                }
+                
+                document.getElementById('selected-node').innerHTML = html;
+            }
+        });
+        
+        // Fit network after stabilization
+        network.once('stabilized', function() {
+            network.fit();
+        });
+    </script>
+</body>
+</html>
